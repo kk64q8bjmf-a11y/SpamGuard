@@ -1,10 +1,10 @@
 package com.supptic.spamguard.ui;
 
+import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.res.ColorStateList;
-
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -35,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
 
+    @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
 
-        // Menu de la barre (entrées ajoutées aux étapes 5 et 6)
+        // Menu de la barre
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_modele) {
