@@ -24,6 +24,21 @@
             app:menu="@menu/menu_main"
             app:title="@string/app_name" />
 
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipServeur"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="Vérification…"
+            android:textColor="@color/on_primary"
+            app:chipBackgroundColor="@color/on_primary_20"
+            app:chipIcon="@drawable/ic_shield"
+            app:chipIconTint="@color/on_primary"
+            app:chipStrokeWidth="0dp" />
+
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress"
             android:layout_width="match_parent"
@@ -39,6 +54,7 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -168,6 +184,16 @@
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         tools:text="Ne cliquez sur aucun lien." />
+
+                    <TextView
+                        android:id="@+id/tvTemps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Réponse en 184 ms" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

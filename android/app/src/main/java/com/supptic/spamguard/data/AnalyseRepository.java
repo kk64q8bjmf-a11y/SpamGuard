@@ -3,10 +3,12 @@ package com.supptic.spamguard.data;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import android.util.Log;
 
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
 import com.supptic.spamguard.model.InfosModele;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
 import com.supptic.spamguard.network.ApiService;
@@ -23,7 +25,9 @@ public class AnalyseRepository {
 
     private static AnalyseRepository instance;
 
-    private final ApiService api = RetrofitClient.getApi();
+    private ApiService api() {
+        return RetrofitClient.getApi();
+    }
     private final MutableLiveData<List<Analyse>> historique =
             new MutableLiveData<>(new ArrayList<>());
 
@@ -35,7 +39,7 @@ public class AnalyseRepository {
     public LiveData<List<Analyse>> getHistorique() { return historique; }
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
-        executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
+        executer(api().analyser(new RequeteAnalyse(texte)), resultat -> {
             if (resultat.etat == Resultat.Etat.SUCCES) {
                 // Nouvelle liste (la plus récente en premier) pour que DiffUtil voie le changement
                 List<Analyse> liste = new ArrayList<>(historique.getValue());
@@ -47,7 +51,11 @@ public class AnalyseRepository {
     }
 
     public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel);
+        executer(api().infosModele(), rappel);
+    }
+
+    public void verifierServeur(Rappel<EtatServeur> rappel) {
+        executer(api().sante(), rappel);
     }
 
     public void viderHistorique() {
@@ -67,8 +75,9 @@ public class AnalyseRepository {
 
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
-                rappel.surResultat(Resultat.erreur(
-                        "Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+                String message = t.getClass().getSimpleName() + " : " + t.getMessage();
+                Log.e("SpamGuard", "Appel API en erreur", t);
+                rappel.surResultat(Resultat.erreur(message));
             }
         });
     }

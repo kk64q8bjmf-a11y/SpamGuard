@@ -16,6 +16,7 @@
     <string name="verdict_spam">Arnaque probable</string>
     <string name="verdict_fiable">Message fiable</string>
     <string name="confiance_format">Confiance du modèle : %d %%</string>
+    <string name="reponse_temps_format">Réponse en %d ms</string>
     <string name="conseil_spam">Ne rappelez pas ce numéro, ne cliquez sur aucun lien et ne communiquez jamais votre code PIN ou Mobile Money.</string>
     <string name="conseil_fiable">Rien de suspect détecté. Restez tout de même prudent si l’on vous demande de l’argent ou un code.</string>
     <string name="note_modele">Modèle entraîné sur des SMS en anglais (SMS Spam Collection, UCI).</string>
@@ -25,6 +26,13 @@
     <!-- Menu -->
     <string name="menu_historique">Historique</string>
     <string name="menu_modele">À propos du modèle</string>
+    <string name="menu_serveur">Utiliser le serveur hébergé</string>
+    <string name="menu_local">Utiliser l’API locale</string>
+    <string name="bouton_coller">Coller</string>
+    <string name="chip_arnaque">Arnaque</string>
+    <string name="chip_normal">Message normal</string>
+    <string name="bouton_analyser">Analyser le message</string>
+    <string name="source_dataset">Source : SMS Spam Collection, UCI.</string>
 
     <!-- Historique -->
     <string name="titre_historique">Historique</string>

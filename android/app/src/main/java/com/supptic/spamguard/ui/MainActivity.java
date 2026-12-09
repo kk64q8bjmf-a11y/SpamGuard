@@ -6,10 +6,13 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.content.SharedPreferences;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -23,8 +26,13 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.supptic.spamguard.R;
+import com.supptic.spamguard.data.Resultat;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ReponseAnalyse;
+import com.supptic.spamguard.network.RetrofitClient;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 public class MainActivity extends AppCompatActivity {
@@ -34,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
+    private long debutAnalyse;
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -45,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
 
         // Menu de la barre
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -53,8 +64,18 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ModeleActivity.class));
                 return true;
             }
+            if (item.getItemId() == R.id.action_serveur) {
+                choisirServeur("https://spamguard.sikapal.org/");
+                return true;
+            }
+            if (item.getItemId() == R.id.action_local) {
+                demanderUrlLocale();
+                return true;
+            }
             return false;
         });
+
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
 
         // Bouton Coller
         findViewById(R.id.btnColler).setOnClickListener(v -> collerDepuisPressePapiers());
@@ -67,6 +88,25 @@ public class MainActivity extends AppCompatActivity {
 
         // ViewModel
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        SharedPreferences prefs = getSharedPreferences("spamguard", MODE_PRIVATE);
+        String baseUrl = prefs.getString("base_url", "https://spamguard.sikapal.org/");
+        RetrofitClient.setBaseUrl(baseUrl);
+        viewModel.getServeur().observe(this, resultat -> {
+            if (resultat.etat == Resultat.Etat.CHARGEMENT) {
+                chipServeur.setText("Vérification…");
+                chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.on_primary_20)));
+            } else if (resultat.etat == Resultat.Etat.SUCCES
+                    && "ok".equals(resultat.donnees.getStatut())) {
+                chipServeur.setText("Serveur en ligne");
+                chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.safe)));
+            } else {
+                chipServeur.setText("Serveur hors ligne");
+                chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.danger)));
+            }
+        });
         viewModel.getAnalyse().observe(this, resultat -> {
             switch (resultat.etat) {
                 case CHARGEMENT:
@@ -92,6 +132,42 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) viewModel.verifierServeur();
+    }
+
+    private void choisirServeur(String url) {
+        RetrofitClient.setBaseUrl(url);
+        getSharedPreferences("spamguard", MODE_PRIVATE)
+                .edit()
+                .putString("base_url", url)
+                .apply();
+        viewModel.verifierServeur();
+    }
+
+    private void demanderUrlLocale() {
+        SharedPreferences prefs = getSharedPreferences("spamguard", MODE_PRIVATE);
+        String valeurInitiale = prefs.getString("base_url_locale", "http://192.168.1.10:8000/");
+        EditText saisie = new EditText(this);
+        saisie.setText(valeurInitiale);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Adresse de l'API locale")
+                .setMessage("Entrez l'adresse accessible depuis le téléphone.")
+                .setView(saisie)
+                .setNegativeButton("Annuler", null)
+                .setPositiveButton("Utiliser", (dialog, which) -> {
+                    String url = saisie.getText().toString().trim();
+                    if (!url.isEmpty()) {
+                        prefs.edit().putString("base_url_locale", url).apply();
+                        choisirServeur(url);
+                    }
+                })
+                .show();
+    }
+
     private void lancerAnalyse() {
         String texte = tilMessage.getEditText().getText().toString().trim();
         if (texte.isEmpty()) {
@@ -100,10 +176,15 @@ public class MainActivity extends AppCompatActivity {
         }
         tilMessage.setError(null);
         cacherClavier();
+        debutAnalyse = SystemClock.elapsedRealtime();
         viewModel.analyser(texte);
     }
 
     private void afficherResultat(ReponseAnalyse r) {
+        long duree = SystemClock.elapsedRealtime() - debutAnalyse;
+        TextView tvTemps = findViewById(R.id.tvTemps);
+        tvTemps.setVisibility(View.VISIBLE);
+        tvTemps.setText(getString(R.string.reponse_temps_format, duree));
         boolean spam = r.isSpam();
         int couleur = ContextCompat.getColor(this, spam ? R.color.danger : R.color.safe);
         int fond = ContextCompat.getColor(this, spam ? R.color.danger_container : R.color.safe_container);
