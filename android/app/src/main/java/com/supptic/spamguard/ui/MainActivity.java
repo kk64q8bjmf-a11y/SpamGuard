@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -34,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -45,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
         
 // Menu de la barre
 MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -74,6 +77,7 @@ toolbar.setOnMenuItemClickListener(item -> {
 
         // ViewModel
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
         viewModel.getAnalyse().observe(this, resultat -> {
             switch (resultat.etat) {
                 case CHARGEMENT:
@@ -95,6 +99,38 @@ toolbar.setOnMenuItemClickListener(item -> {
                     break;
             }
         });
+        viewModel.getEtatServeur().observe(this, resultat -> {
+
+    switch (resultat.etat) {
+
+        case CHARGEMENT:
+            chipServeur.setText("Vérification...");
+            chipServeur.setChipBackgroundColor(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.on_primary_20)
+                    )
+            );
+            break;
+
+        case SUCCES:
+            chipServeur.setText("Serveur en ligne");
+            chipServeur.setChipBackgroundColor(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.safe)
+                    )
+            );
+            break;
+
+        case ERREUR:
+            chipServeur.setText("Serveur hors ligne");
+            chipServeur.setChipBackgroundColor(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.danger)
+                    )
+            );
+            break;
+    }
+});
 
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
     }
@@ -168,4 +204,9 @@ toolbar.setOnMenuItemClickListener(item -> {
             imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
         }
     }
+    @Override
+protected void onResume() {
+    super.onResume();
+    viewModel.verifierServeur();
+}
 }
