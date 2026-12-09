@@ -1,9 +1,9 @@
 package com.supptic.spamguard.ui;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -45,17 +45,24 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        
+// Menu de la barre
+MaterialToolbar toolbar = findViewById(R.id.toolbar);
 
-        // Menu de la barre
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_modele) {
-                startActivity(new Intent(this, ModeleActivity.class));
-                return true;
-            }
-            return false;
-        });
+toolbar.setOnMenuItemClickListener(item -> {
 
+    if (item.getItemId() == R.id.action_modele) {
+        startActivity(new Intent(this, ModeleActivity.class));
+        return true;
+    }
+
+    if (item.getItemId() == R.id.action_historique) {
+        startActivity(new Intent(this, HistoriqueActivity.class));
+        return true;
+    }
+
+    return false;
+});
         // Bouton Coller
         findViewById(R.id.btnColler).setOnClickListener(v -> collerDepuisPressePapiers());
 
