@@ -48,5 +48,4 @@
     <string name="nb_entrainement_format">%d messages d’entraînement</string>
     <string name="nb_test_format">%d messages de test</string>
     <string name="date_format">Entraîné le %s</string>
-    <string name="source_dataset">Source : SMS Spam Collection, Almeida &amp; Hidalgo (2011), UCI Machine Learning Repository, licence CC BY 4.0.</string>
 </resources>
