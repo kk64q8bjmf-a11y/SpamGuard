@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_modele"
+        android:icon="@drawable/ic_info"
+        android:title="@string/menu_modele"
+        app:iconTint="@color/on_primary"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_serveur"
+        android:title="@string/menu_serveur"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_local"
+        android:title="@string/menu_local"
+        app:showAsAction="never" />
+</menu>
